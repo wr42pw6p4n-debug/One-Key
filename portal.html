@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Key Engineering — Customer Portal</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  :root{
+    --bg:#f1f3f6; --card:#fff; --ink:#161b22; --soft:#5a6572; --line:#d7dce2;
+    --steel:#161b22; --steel2:#2a3340; --yellow:#f2b800; --red:#d81e2c; --amber:#e08a1c; --green:#1c9c4a;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  header{background:linear-gradient(180deg,var(--steel),var(--steel2)); color:#fff; padding:16px 16px 14px; border-bottom:4px solid var(--yellow);}
+  header .in{max-width:860px; margin:0 auto; display:flex; align-items:center; gap:12px;}
+  header img{width:44px; height:44px; border-radius:9px;}
+  header h1{font-size:18px; margin:0; letter-spacing:.3px;}
+  header p{margin:0; font-size:12.5px; opacity:.8;}
+  main{max-width:860px; margin:0 auto; padding:16px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px;}
+  label{display:block; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--soft); margin:0 0 5px;}
+  input[type=text],input[type=password]{width:100%; padding:13px 12px; font-size:17px; border:1.5px solid var(--line); border-radius:9px; background:#fff; color:var(--ink);}
+  input:focus{outline:3px solid rgba(242,184,0,.45); border-color:var(--steel2);}
+  .field{margin-bottom:14px;}
+  button{font:inherit; cursor:pointer;}
+  .btn{display:inline-block; padding:13px 20px; border-radius:9px; border:0; background:var(--steel); color:#fff; font-weight:700; font-size:16px;}
+  .btn.full{width:100%;}
+  .btn:disabled{opacity:.5; cursor:default;}
+  .btn.ghost{background:#fff; color:var(--steel); border:1.5px solid var(--steel);}
+  .btn.small{padding:9px 14px; font-size:14px;}
+  .err{color:var(--red); font-weight:600; margin:12px 0 0; min-height:1.2em;}
+  .note{font-size:13px; color:var(--soft); margin-top:12px;}
+  .top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+  .top h2{margin:0; font-size:20px;}
+  .hsum{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:0 0 12px;}
+  .hbox{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px;}
+  .hbox b{display:block; font-size:26px; color:var(--steel);} .hbox span{font-size:13px; color:var(--soft);}
+  .hrow{display:flex; gap:14px; align-items:center;} .hmid{flex:1; min-width:0;}
+  .hring{width:62px; height:62px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:22px; color:#fff;}
+  .hring.ok{background:#1a8f4b;} .hring.good{background:#5aa332;} .hring.amb{background:#d98a00;} .hring.bad{background:#c0392b;}
+  .hspark{display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;}
+  .hwatch{margin-top:10px; font-size:14px;} .hwh{font-weight:700; margin-bottom:4px;} .hwi{padding:4px 0; border-top:1px solid var(--line);}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .tabs button{padding:8px 14px; border-radius:20px; border:1.5px solid var(--line); background:#fff; font-weight:600; font-size:14px; color:var(--soft);}
+  .tabs button.on{background:var(--steel); border-color:var(--steel); color:#fff;}
+  .rep{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px;}
+  .rep .r1{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap;}
+  .rep .date{font-size:17px; font-weight:700;}
+  .chip{display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:12px; color:#fff; background:var(--steel2); margin-left:8px; vertical-align:2px;}
+  .chip.Service{background:var(--green);} .chip.Inspection{background:#2563a8;} .chip.LOLER{background:var(--amber);}
+  .meta{font-size:14px; color:var(--soft); margin:6px 0 0;}
+  .meta b{color:var(--ink); font-weight:600;}
+  .flags{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;}
+  .flag{font-size:13px; font-weight:700; padding:3px 10px; border-radius:8px;}
+  .flag.u{background:#fde8ea; color:var(--red);} .flag.a{background:#fdf0dc; color:#a85f06;} .flag.ok{background:#e4f5ea; color:var(--green);}
+  .due.over{color:var(--red); font-weight:700;}
+  .rep .act{margin-top:10px;}
+  textarea{width:100%; padding:13px 12px; font-size:17px; font-family:inherit; border:1.5px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); resize:vertical;}
+  textarea:focus{outline:3px solid rgba(242,184,0,.45); border-color:var(--steel2);}
+  .visitbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
+  .visitbar .meta{margin:0; color:var(--green); font-weight:600;}
+  .empty{text-align:center; color:var(--soft); padding:30px 10px;}
+  footer{max-width:860px; margin:0 auto; padding:6px 16px 30px; font-size:12px; color:var(--soft);}
+  .chip.Load{background:#6b4fbb;}
+  .flag.pass{background:#e4f5ea; color:var(--green);} .flag.fail{background:#fde8ea; color:var(--red);}
+  #certOv{position:fixed; inset:0; background:rgba(0,0,0,.6); overflow:auto; padding:14px; display:none; z-index:50;}
+  #certOv .sheet{background:#fff; color:#000; max-width:760px; margin:0 auto; border-radius:12px; padding:18px;}
+  #certOv .bar{display:flex; gap:8px; justify-content:space-between; margin-bottom:12px;}
+  #certOv h3{margin:0 0 2px; font-size:20px;}
+  #certOv table{width:100%; border-collapse:collapse; margin:10px 0;}
+  #certOv td{border:1px solid #bbb; padding:7px 9px; font-size:15px;} #certOv td+td{text-align:right; font-weight:600;}
+  .res{font-size:22px; font-weight:800; margin:6px 0;}
+  @media print{ body.printing>*:not(#certOv){display:none!important;} body.printing #certOv{position:static!important; background:#fff!important; padding:0!important; display:block!important;} body.printing #certOv .bar{display:none!important;} body.printing #certOv .sheet{max-width:none; border-radius:0; padding:0;} }
+  @media (max-width:520px){ main{padding:12px;} .btn.small{width:100%;} }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <img src="icon-180.png" alt="">
+  <div><h1>Key Engineering (Chesterfield) Ltd</h1><p>Customer portal &mdash; your crane service, inspection, LOLER reports, load test certificates, risk assessments &amp; job sheets</p></div>
+</div></header>
+
+<main>
+  <section id="loginView" class="card">
+    <div class="field"><label for="co">Company name</label>
+      <input type="text" id="co" autocomplete="organization" autocapitalize="words" autocorrect="off"></div>
+    <div class="field"><label for="pin">PIN</label>
+      <input type="password" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></div>
+    <button class="btn full" id="go" type="button">View my reports</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="note">Your PIN was given to you by Key Engineering. If you've lost it, or need a report that isn't listed, contact us and we'll help.</p>
+  </section>
+
+  <section id="listView" style="display:none;">
+    <div class="top"><h2 id="who"></h2><button class="btn ghost small" id="out" type="button">Sign out</button></div>
+    <div class="visitbar"><button class="btn small" id="vOpen" type="button">Request a visit</button><span class="meta" id="vDone"></span></div>
+    <div class="card" id="visitForm" style="display:none; margin-bottom:12px;">
+      <h3 style="margin:0 0 4px;">Request a visit</h3>
+      <p class="note" style="margin:0 0 14px;">Tell us what you need and we'll get back to you to arrange it.</p>
+      <div class="field"><label for="vMsg">What do you need?</label><textarea id="vMsg" rows="4" maxlength="1000"></textarea></div>
+      <div class="field"><label for="vCrane">Equipment (optional)</label><input type="text" id="vCrane" maxlength="60"></div>
+      <div class="field"><label for="vName">Your name</label><input type="text" id="vName" maxlength="100" autocomplete="name"></div>
+      <div class="field"><label for="vPhone">Phone</label><input type="text" id="vPhone" maxlength="40" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label for="vEmail">Email (optional)</label><input type="text" id="vEmail" maxlength="120" inputmode="email" autocomplete="email"></div>
+      <div class="field"><label for="vDate">Preferred date (optional)</label><input type="text" id="vDate" maxlength="60" placeholder="e.g. next week, or 20/11"></div>
+      <button class="btn" id="vSend" type="button">Send request</button> <button class="btn ghost" id="vCancel" type="button">Cancel</button>
+      <p class="err" id="vErr" role="alert"></p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </section>
+</main>
+<div id="certOv"><div class="sheet"><div class="bar"><button class="btn small" id="certPrint" type="button">Print / save as PDF</button><button class="btn ghost small" id="certClose" type="button">Close</button></div><div id="certBody"></div></div></div>
+<footer>For your security this page signs you out after 15 minutes of inactivity. Reports and certificates are listed newest first.</footer>
+
+<script>
+(function(){
+'use strict';
+var API = 'https://eyerpokgadrgxticqzez.supabase.co/functions/v1/portal';
+var HEALTH_API = 'https://eyerpokgadrgxticqzez.supabase.co/functions/v1/portal-health';
+var KEY = 'sb_publishable_FsyUdlUOTgA51pkAy5pNiA_AsHqq6Ed';
+var creds = null, data = null, filter = 'All', idle = null, health = null;
+var $ = function(id){ return document.getElementById(id); };
+
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function uk(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+function call(body){
+  return fetch(API, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, status:r.status, j:j}; }); });
+}
+function bump(){
+  clearTimeout(idle);
+  if(creds) idle = setTimeout(signOut, 15*60*1000);
+}
+['click','keydown','touchstart','scroll'].forEach(function(ev){ document.addEventListener(ev, bump, {passive:true}); });
+
+function signOut(){
+  creds = null; data = null; filter = 'All'; health = null;
+  $('visitForm').style.display = 'none'; $('vDone').textContent = ''; visitReset();
+  $('pin').value = ''; $('err').textContent = '';
+  $('listView').style.display = 'none'; $('loginView').style.display = '';
+  $('list').textContent = ''; $('tabs').textContent = ''; $('certOv').style.display = 'none'; $('certBody').textContent = '';
+  clearTimeout(idle);
+}
+
+function login(){
+  var co = $('co').value.trim(), pin = $('pin').value.trim();
+  $('err').textContent = '';
+  if(!co || !pin){ $('err').textContent = 'Please enter your company name and PIN.'; return; }
+  var b = $('go'); b.disabled = true; b.textContent = 'Checking…';
+  call({action:'list', customer:co, pin:pin}).then(function(r){
+    if(!r.ok){ $('err').textContent = (r.j && r.j.error) || 'Something went wrong. Please try again.'; return; }
+    creds = {customer:co, pin:pin}; data = r.j;
+    filter = (!(data.reports||[]).length && (data.certificates||[]).length) ? 'Load tests' : (!(data.reports||[]).length && (data.job_sheets||[]).length) ? 'Job sheets' : (!(data.reports||[]).length && (data.risk_assessments||[]).length) ? 'Risk assessments' : 'All';
+    if((data.quotes||[]).some(function(q){ return q.status === 'sent'; })) filter = 'Quotes';
+    $('pin').value = '';
+    $('loginView').style.display = 'none'; $('listView').style.display = '';
+    $('who').textContent = data.customer;
+    health = null;
+    fetch(HEALTH_API, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify({customer:co, pin:pin})})
+      .then(function(x){ return x.ok ? x.json() : null; }).then(function(j){ if(j && j.cranes && creds){ health = j; render(); } }).catch(function(){});   // an extra: never stops the reports loading
+    bump(); render();
+  }).catch(function(){ $('err').textContent = 'No connection. Please check your signal and try again.'; })
+  .then(function(){ b.disabled = false; b.textContent = 'View my reports'; });
+}
+
+function render(){
+  var reps = (data && data.reports) || [];
+  var types = ['All'];
+  ['Service','Inspection','LOLER'].forEach(function(t){ if(reps.some(function(r){ return r.visit_type === t; })) types.push(t); });
+  var tabs = $('tabs'); tabs.textContent = '';
+  var certs = (data && data.certificates) || [];
+  if(certs.length) types.push('Load tests');
+  var ras = (data && data.risk_assessments) || [];
+  if(ras.length) types.push('Risk assessments');
+  var hcranes = (health && health.cranes || []).filter(function(c){ return c.score != null; });
+  if(hcranes.length) types.push('Crane health');
+  if(reps.some(function(r){ return r.crane_no; })) types.push('Equipment history');
+  var jobs = (data && data.job_sheets) || [];
+  if(jobs.length) types.push('Job sheets');
+  var docs = (data && data.documents) || [];
+  if(docs.length) types.push('Documents');
+  var equip = (data && data.equipment) || [], leFiles = (data && data.le_files) || [];
+  if(equip.length) types.push('Lifting equipment');
+  var quotes = (data && data.quotes) || [];
+  var openQ = quotes.filter(function(q){ return q.status === 'sent'; }).length;
+  if(quotes.length) types.unshift('Quotes');
+  if(types.length > 2 || certs.length || ras.length || jobs.length || equip.length || docs.length || quotes.length || types.indexOf('Equipment history') > -1) types.forEach(function(t){
+    var b = el('button', t === filter ? 'on' : '', t === 'All' ? 'All (' + reps.length + ')' : t === 'Load tests' ? 'Load tests (' + certs.length + ')' : t === 'Risk assessments' ? 'Risk assessments (' + ras.length + ')' : t === 'Job sheets' ? 'Job sheets (' + jobs.length + ')' : t === 'Crane health' ? 'Crane health (' + hcranes.length + ')' : t === 'Documents' ? 'Documents (' + docs.length + ')' : t === 'Lifting equipment' ? 'Lifting equipment (' + equip.length + ')' : t === 'Quotes' ? 'Quotes' + (openQ ? ' (' + openQ + ' to approve)' : ' (' + quotes.length + ')') : t); b.type = 'button';
+    b.addEventListener('click', function(){ filter = t; render(); });
+    tabs.appendChild(b);
+  });
+  var list = $('list'); list.textContent = '';
+  if(filter === 'Load tests'){ renderCerts(certs, list); return; }
+  if(filter === 'Risk assessments'){ renderRas(ras, list); return; }
+  if(filter === 'Crane health'){ renderHealth(health, list); return; }
+  if(filter === 'Equipment history'){ renderCranes(reps, list); return; }
+  if(filter === 'Job sheets'){ renderJobs(jobs, list); return; }
+  if(filter === 'Documents'){ renderDocs(docs, list); return; }
+  if(filter === 'Lifting equipment'){ renderEquip(equip, leFiles, list); return; }
+  if(filter === 'Quotes'){ renderQuotes(quotes, list); return; }
+  var shown = reps.filter(function(r){ return filter === 'All' || r.visit_type === filter; });
+  if(!shown.length){ list.appendChild(el('div','empty','No reports to show yet.')); return; }
+  shown.forEach(function(r){
+    var c = el('div','rep');
+    var r1 = el('div','r1');
+    var left = el('div');
+    var d = el('span','date', uk(r.report_date) || 'Undated');
+    left.appendChild(d); left.appendChild(el('span','chip ' + (r.visit_type || ''), r.visit_type || 'Service'));
+    r1.appendChild(left);
+    if(r.report_no) r1.appendChild(el('div','meta', r.report_no));
+    c.appendChild(r1);
+    var m = el('div','meta');
+    var bits = [];
+    if(r.crane_no) bits.push(['Equipment no.', r.crane_no]);
+    if(r.id_no) bits.push(['ID', r.id_no]);
+    if(r.site) bits.push(['Site', r.site]);
+    if(r.engineer) bits.push(['Engineer', r.engineer]);
+    bits.forEach(function(p, i){
+      if(i) m.appendChild(document.createTextNode('  ·  '));
+      m.appendChild(document.createTextNode(p[0] + ': ')); m.appendChild(el('b','',p[1]));
+    });
+    if(bits.length) c.appendChild(m);
+    if(r.next_due){
+      var n = el('div','meta'); n.appendChild(document.createTextNode('Next due: '));
+      n.appendChild(el('b', 'due' + (r.next_due < today() ? ' over' : ''), uk(r.next_due) + (r.next_due < today() ? ' (overdue)' : '')));
+      c.appendChild(n);
+    }
+    var fl = el('div','flags');
+    if(r.urgent) fl.appendChild(el('span','flag u', r.urgent + (r.urgent === 1 ? ' urgent repair' : ' urgent repairs')));
+    if(r.attention) fl.appendChild(el('span','flag a', r.attention + (r.attention === 1 ? ' item needs attention' : ' items need attention')));
+    if(!r.urgent && !r.attention && r.visit_type !== 'LOLER') fl.appendChild(el('span','flag ok', 'No outstanding issues recorded'));
+    if(fl.childNodes.length) c.appendChild(fl);
+    var act = el('div','act');
+    if(r.has_pdf){
+      var b = el('button','btn small','Download PDF report'); b.type = 'button';
+      b.addEventListener('click', function(){ getPdf(r, b); });
+      act.appendChild(b);
+    } else {
+      act.appendChild(el('span','meta','PDF not available online yet — please contact us for a copy.'));
+    }
+    c.appendChild(act);
+    list.appendChild(c);
+  });
+}
+
+function renderHealth(h, list){
+  var cs = (h && h.cranes || []).filter(function(c){ return c.score != null; }), t0 = today();
+  if(!cs.length){ list.appendChild(el('div','empty','No crane health scores yet.')); return; }
+  var avg = Math.round(cs.reduce(function(a,c){ return a + c.score; }, 0) / cs.length);
+  var poor = cs.filter(function(c){ return c.score < 50; }).length, due = cs.filter(function(c){ return (c.dues||[]).some(function(d){ return d.due < t0; }); }).length;
+  var sum = el('div','hsum');
+  [[avg,'Average health'],[cs.length,'Cranes scored'],[poor,'Need repair work'],[due,'Overdue for a visit']].forEach(function(p){ var b = el('div','hbox'); b.appendChild(el('b','',String(p[0]))); b.appendChild(el('span','',p[1])); sum.appendChild(b); });
+  list.appendChild(sum);
+  list.appendChild(el('div','meta','Each crane gets a health score out of 100 from our latest inspection. Urgent repairs, items needing attention and faults that keep coming back bring the score down; completing repairs brings it up. Lowest scores are listed first.'));
+  cs.forEach(function(c){
+    var cl = c.score >= 85 ? 'ok' : c.score >= 70 ? 'good' : c.score >= 50 ? 'amb' : 'bad';
+    var card = el('div','rep hcard');
+    var top = el('div','hrow');
+    top.appendChild(el('div','hring ' + cl, String(c.score)));
+    var mid = el('div','hmid');
+    var nm = el('div','', ''); nm.appendChild(el('b','',c.crane_no)); if(c.id_no) nm.appendChild(document.createTextNode('  ·  ID ' + c.id_no)); mid.appendChild(nm);
+    var sub = []; if(c.site) sub.push(c.site); sub.push(c.band + (c.trend > 0 ? ' · improving ↑' + c.trend : c.trend < 0 ? ' · getting worse ↓' + Math.abs(c.trend) : ' · steady')); if(c.last_date) sub.push('last inspected ' + uk(c.last_date));
+    mid.appendChild(el('div','meta', sub.join('  ·  ')));
+    var dn = (c.dues||[]).slice().sort(function(a,b){ return a.due < b.due ? -1 : 1; })[0];
+    if(dn){ var o = dn.due < t0; var dd = el('div','meta'); dd.appendChild(document.createTextNode('Next ' + dn.type.toLowerCase() + ' due: ')); dd.appendChild(el('b','due' + (o ? ' over' : ''), uk(dn.due) + (o ? ' (overdue)' : '') + (dn.est ? ' (estimated)' : ''))); mid.appendChild(dd); }
+    top.appendChild(mid); card.appendChild(top);
+    if((c.history||[]).length > 1){
+      var pts = c.history.map(function(x){ return x.score; }), w = 220, hh = 36, st = w / (pts.length - 1);
+      var path = pts.map(function(v,i){ return (i ? 'L' : 'M') + (i*st).toFixed(1) + ' ' + (hh - 4 - (v/100)*(hh-8)).toFixed(1); }).join(' ');
+      var d = document.createElement('div'); d.className = 'hspark'; d.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + hh + '" width="' + w + '" height="' + hh + '"><path d="' + path + '" fill="none" stroke="#1f4e79" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="meta">Health over the last ' + pts.length + ' inspections</span>';
+      card.appendChild(d);
+    }
+    if((c.watch||[]).length){
+      var wt = el('div','hwatch'); wt.appendChild(el('div','hwh','What we are keeping an eye on'));
+      c.watch.forEach(function(w){ var r = el('div','hwi'); r.appendChild(el('b','',w.label)); r.appendChild(document.createTextNode(' — ' + w.why + (w.note ? ': ' + w.note : ''))); wt.appendChild(r); });
+      card.appendChild(wt);
+    } else card.appendChild(el('div','flag ok','Nothing flagged at the last inspection'));
+    list.appendChild(card);
+  });
+}
+
+var STAT = {URGENT:'Urgent repair', ATTN:'Needs attention', MONITOR:'Keep an eye on', SERV:'Serviced'};
+function renderCranes(reps, list){
+  var by = {};
+  reps.forEach(function(r){ if(!r.crane_no) return; var k = r.crane_no.trim().toLowerCase(); (by[k] = by[k] || {name:r.crane_no, id:r.id_no, n:0, last:''}); by[k].n++; if((r.report_date||'') > by[k].last) by[k].last = r.report_date || ''; });
+  var arr = Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b){ return a.name.localeCompare(b.name, undefined, {numeric:true}); });
+  list.appendChild(el('div','meta','Choose a crane to see every visit and the work carried out, taken from our report sheets.'));
+  arr.forEach(function(c){
+    var card = el('div','rep'), r1 = el('div','r1'), left = el('div');
+    left.appendChild(el('span','date', c.name)); r1.appendChild(left);
+    r1.appendChild(el('div','meta', c.n + (c.n === 1 ? ' visit' : ' visits'))); card.appendChild(r1);
+    var m = el('div','meta'); if(c.id) { m.appendChild(document.createTextNode('ID: ')); m.appendChild(el('b','',c.id)); m.appendChild(document.createTextNode('  \u00b7  ')); }
+    m.appendChild(document.createTextNode('Last visit: ')); m.appendChild(el('b','', uk(c.last) || '\u2014')); card.appendChild(m);
+    var act = el('div','act'), b = el('button','btn small','View history'); b.type = 'button';
+    b.addEventListener('click', function(){ showHistory(c.name, b); });
+    act.appendChild(b); card.appendChild(act); list.appendChild(card);
+  });
+}
+function showHistory(name, btn){
+  if(!creds) return;
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Loading\u2026';
+  call({action:'history', customer:creds.customer, pin:creds.pin, crane_no:name}).then(function(x){
+    if(!x.ok){ alert((x.j && x.j.error) || 'Could not load that history.'); return; }
+    var list = $('list'); list.textContent = '';
+    var back = el('button','btn small','\u2190 All cranes'); back.type = 'button'; back.addEventListener('click', render); list.appendChild(back);
+    list.appendChild(el('h3','', 'History: ' + name + (x.j.id_no ? ' (ID ' + x.j.id_no + ')' : '')));
+    var vs = x.j.visits || [];
+    if(!vs.length){ list.appendChild(el('div','empty','No visits found for this crane.')); return; }
+    vs.forEach(function(v){
+      var c = el('div','rep'), r1 = el('div','r1'), left = el('div');
+      left.appendChild(el('span','date', uk(v.report_date) || 'Undated')); left.appendChild(el('span','chip ' + (v.visit_type || ''), v.visit_type || 'Service'));
+      r1.appendChild(left); if(v.report_no) r1.appendChild(el('div','meta', v.report_no)); c.appendChild(r1);
+      var m = el('div','meta'); m.appendChild(document.createTextNode('Engineer: ')); m.appendChild(el('b','', v.engineer || '\u2014'));
+      if(v.site){ m.appendChild(document.createTextNode('  \u00b7  Site: ')); m.appendChild(el('b','', v.site)); } c.appendChild(m);
+      if(v.serviced && v.serviced.length){
+        var d = el('div','meta'); d.appendChild(el('b','','Serviced / checked: '));
+        d.appendChild(document.createTextNode(v.serviced.map(function(s){ return s.l; }).join(', '))); c.appendChild(d);
+      }
+      (v.findings || []).forEach(function(f){
+        var d = el('div','meta'); d.appendChild(el('b','', (STAT[f.s] || 'Noted') + ' \u2013 ' + f.l + ': '));
+        d.appendChild(document.createTextNode([f.n, f.w ? 'Work done: ' + f.w : ''].filter(Boolean).join(' \u2014 '))); c.appendChild(d);
+      });
+      if(v.notes){ var n = el('div','meta'); n.appendChild(el('b','','Engineer\u2019s notes: ')); n.appendChild(document.createTextNode(v.notes)); c.appendChild(n); }
+      list.appendChild(c);
+    });
+    window.scrollTo(0, 0);
+  }).catch(function(){ alert('No connection. Please try again.'); })
+  .then(function(){ btn.disabled = false; btn.textContent = old; bump(); });
+}
+function gbp(n){ return '£' + (Math.round((+n || 0) * 100) / 100).toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+var eqQuery = '', eqFilter = 'all', eqShown = 400;
+var COLOURS = {red:'#d81e2c',blue:'#1d5fd1',green:'#1c9c4a',yellow:'#f2d000',orange:'#e08a1c',brown:'#965519',white:'#ffffff',black:'#111111',purple:'#7a3fb0',pink:'#e86aa6',grey:'#888888',gray:'#888888'};
+function escH(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function eqCls(st){ return st === 'ND' ? 'g' : st === 'NF' ? 'y' : (st === 'SDR' || st === 'Removed') ? 'r' : st === 'OBS' ? 'o' : ''; }
+function eqCss(){ return 'table.reg{border-collapse:collapse;width:100%;font-size:12px}table.reg th{background:#1b2a41;color:#fff;font-size:10.5px;text-align:center;padding:6px 5px;border:1px solid #0e1726;line-height:1.2}table.reg td{border:1px solid #8a929c;padding:4px 6px;text-align:center;vertical-align:middle}table.reg td.l{text-align:left}table.reg td.g{background:#00b050;color:#fff;font-weight:700}table.reg td.y{background:#ff0;color:#111;font-weight:700}table.reg td.r{background:#f00;color:#fff;font-weight:700}table.reg td.o{background:#ffc000;color:#111;font-weight:700}'; }
+function eqRowsHtml(rows){
+  return rows.map(function(e){
+    var c = eqCls(e.status), sf = e.safe || 'Yes';
+    var hist = (e.history || []).map(function(h){ return '<div style="font-size:11px;color:#444;text-align:left">🔧 ' + escH(uk(h.date)) + ' ' + escH(h.type) + ': ' + escH(h.text) + '</div>'; }).join('');
+    return '<tr><td class="' + c + '">' + escH(e.id_no || e.ref) + '</td><td>' + escH(e.le_no && e.le_no !== e.ref ? e.le_no : (e.le_no || '')) + '</td><td class="l">' + escH(e.description) + hist + '</td><td>' + escH(e.swl) + '</td><td>' + escH(e.last_exam) + '</td><td>' + escH(e.manufactured) + '</td><td>' + escH(e.next_exam) + '</td><td>' + escH(e.location) + '</td><td class="' + c + '">' + escH(e.status || 'ND') + '</td><td class="' + (sf === 'Yes' ? 'g' : 'r') + '">' + escH(sf) + '</td></tr>';
+  }).join('');
+}
+var EQ_HEAD = '<tr><th>Identification number</th><th>LE number</th><th>Description</th><th>WLL / SWL</th><th>Date of last thorough examination</th><th>Date of manufacture</th><th>Next thorough examination</th><th>Location</th><th>Status</th><th>Safe to use</th></tr>';
+function printRegister(equip){
+  var w = null; try{ w = window.open('', '_blank'); }catch(e){}
+  if(!w){ alert('Please allow pop-ups to open the register.'); return; }
+  var col = ''; equip.some(function(e){ if(e.colour){ col = e.colour; return true; } return false; });
+  var hex = COLOURS[String(col).toLowerCase()] || '';
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Report of Thorough Examination</title><style>@page{size:A4 landscape;margin:10mm}body{font:12px/1.35 Arial,sans-serif;color:#1a2027;margin:14px}h1{font-size:17px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1b2a41;padding-bottom:8px;margin-bottom:8px}.box{border:1px solid #8a929c;padding:5px 8px;margin-bottom:8px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #666;vertical-align:-2px;margin-right:4px}button{padding:10px 18px;font-size:15px;margin-bottom:10px}' + eqCss() + '@media print{button{display:none}}</style></head><body><button onclick="window.print()">Print / save as PDF</button><div class="top"><div><h1>Report of Thorough Examination</h1><div>This register meets the requirements of schedule 1 of regulation 10 of LOLER 1998</div></div><div style="text-align:right"><b>Key Engineering (Chesterfield) Ltd</b><br>The Bungalow, Unstone, Dronfield, S18 4DQ<br>01246 413524</div></div><div class="box"><span><b>Customer:</b> ' + escH(creds.customer) + '</span><span><b>Items:</b> ' + equip.length + '</span><span><b>Printed:</b> ' + escH(new Date().toLocaleDateString('en-GB')) + '</span>' + (col ? '<span><b>Colour code:</b> ' + (hex ? '<span class="dot" style="background:' + hex + '"></span>' : '') + escH(col) + '</span>' : '') + '<span>ND no defect (green) · SDR see defect report (red) · NF not found (yellow) · OBS observation</span></div><table class="reg"><thead>' + EQ_HEAD + '</thead><tbody>' + eqRowsHtml(equip) + '</tbody></table></body></html>');
+  w.document.close();
+}
+function renderEquip(equip, files, list){
+  if(files && files.length){
+    var fc = el('div','rep'); fc.appendChild(el('div','meta','Thorough examination (LOLER) certificates, defect reports and repair reports'));
+    var kind = function(f){ return /Thorough/i.test(f) ? '✔ LOLER certificate' : /Defect/i.test(f) ? '⚠ Defect report' : /Repairs/i.test(f) ? '🔧 Repairs report' : '📄'; };
+    var dt = function(f){ var m = f.match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+    files.slice().sort(function(a,b){ var x = (a.match(/\d{4}-\d{2}-\d{2}/)||[''])[0], y = (b.match(/\d{4}-\d{2}-\d{2}/)||[''])[0]; return y < x ? -1 : y > x ? 1 : 0; }).forEach(function(f){
+      var b = el('button','btn small', kind(f) + ' ' + dt(f)); b.type = 'button'; b.style.margin = '6px 6px 0 0';
+      b.addEventListener('click', function(){
+        var w = null; try{ w = window.open('', '_blank'); }catch(e){}
+        call({action:'le_pdf', customer:creds.customer, pin:creds.pin, file:f}).then(function(r){
+          if(!r.ok || !r.j.url){ if(w) w.close(); alert((r.j && r.j.error) || 'Could not open that file.'); return; }
+          if(w){ w.location.href = r.j.url; } else { window.location.href = r.j.url; }
+        }).catch(function(){ if(w) w.close(); alert('No connection. Please try again.'); }).then(bump);
+      });
+      fc.appendChild(b);
+    });
+    list.appendChild(fc);
+  }
+  var bad = equip.filter(function(e){ return e.status && e.status !== 'ND'; }).length;
+  var sum = el('div','meta', equip.length + ' items on your register' + (bad ? ' · ' + bad + ' not in service / removed / not found / defect' : ''));
+  sum.style.margin = '8px 2px 4px';
+  list.appendChild(sum);
+  var pb = el('button','btn small','🖨 Print / save LOLER register as PDF'); pb.type = 'button'; pb.style.margin = '2px 0 8px';
+  pb.addEventListener('click', function(){ printRegister(equip); });
+  list.appendChild(pb);
+  var bar = el('div',''); bar.style.cssText = 'position:sticky;top:0;z-index:30;background:#fff;padding:8px 0 6px;border-bottom:2px solid #1b2a41;margin-bottom:8px';
+  var q = document.createElement('input'); q.type = 'search'; q.placeholder = 'Search by ID, LE number, description or location'; q.value = eqQuery;
+  q.style.cssText = 'width:100%;padding:10px;border:1.5px solid #999;border-radius:8px;font-size:16px;box-sizing:border-box';
+  bar.appendChild(q);
+  var fb = el('div',''); fb.style.marginTop = '6px';
+  [['all','All'],['ok','In service'],['bad','Needs attention']].forEach(function(x){
+    var b = el('button','btn small', x[1]); b.type = 'button'; b.style.margin = '0 6px 0 0'; b.style.opacity = eqFilter === x[0] ? '1' : '.55';
+    b.addEventListener('click', function(){ eqFilter = x[0]; eqShown = 400; Array.prototype.forEach.call(fb.children, function(c){ c.style.opacity = '.55'; }); b.style.opacity = '1'; draw(); });
+    fb.appendChild(b);
+  });
+  bar.appendChild(fb); list.appendChild(bar);
+  var st = document.createElement('style'); st.textContent = eqCss() + '.eqwrap{overflow-x:auto;border:1px solid #6b7480;border-radius:6px;background:#fff}.eqwrap table{min-width:760px}'; list.appendChild(st);
+  var holder = el('div',''); list.appendChild(holder);
+  function draw(){
+    var t = eqQuery.trim().toLowerCase();
+    var rows = equip.filter(function(e){
+      if(eqFilter === 'ok' && e.status !== 'ND') return false;
+      if(eqFilter === 'bad' && e.status === 'ND') return false;
+      return !t || [e.ref, e.id_no, e.le_no, e.description, e.location, e.swl, e.colour].join(' ').toLowerCase().indexOf(t) >= 0;
+    });
+    if(!rows.length){ holder.innerHTML = ''; holder.appendChild(el('div','empty','Nothing matches that.')); return; }
+    holder.innerHTML = '<div class="eqwrap"><table class="reg"><thead>' + EQ_HEAD + '</thead><tbody>' + eqRowsHtml(rows.slice(0, eqShown)) + '</tbody></table></div>';
+    var col = ''; equip.some(function(e){ if(e.colour){ col = e.colour; return true; } return false; });
+    if(col){ var hx = COLOURS[String(col).toLowerCase()] || '#ccc'; var m = el('div','meta','Colour code for this inspection: ' + col); m.style.marginTop = '6px'; var d = document.createElement('span'); d.style.cssText = 'display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #666;margin-right:6px;background:' + hx; m.insertBefore(d, m.firstChild); holder.appendChild(m); }
+    if(rows.length > eqShown){
+      var more = el('button','btn small','Show more (' + (rows.length - eqShown) + ' left)'); more.type = 'button'; more.style.marginTop = '8px';
+      more.addEventListener('click', function(){ eqShown += 400; draw(); });
+      holder.appendChild(more);
+    }
+  }
+  q.addEventListener('input', function(){ eqQuery = q.value; eqShown = 400; draw(); });
+  draw();
+}
+function renderDocs(docs, list){
+  if(!docs.length){ list.appendChild(el('div','empty','No documents to show yet.')); return; }
+  docs.forEach(function(d){
+    var card = el('div','rep'), r1 = el('div','r1'), left = el('div');
+    left.appendChild(el('span','date', uk(d.created_at) || ''));
+    left.appendChild(el('span','chip Load','Document'));
+    r1.appendChild(left); card.appendChild(r1);
+    card.appendChild(el('div','meta', d.filename));
+    if(d.note) card.appendChild(el('div','meta', d.note));
+    var act = el('div','act'), b = el('button','btn small','Open'); b.type = 'button';
+    b.addEventListener('click', function(){
+      var w = null; try{ w = window.open('', '_blank'); }catch(e){}
+      var old = b.textContent; b.disabled = true; b.textContent = 'Preparing…';
+      call({action:'doc', customer:creds.customer, pin:creds.pin, doc_id:d.id}).then(function(r){
+        if(!r.ok || !r.j.url){ if(w) w.close(); alert((r.j && r.j.error) || 'Could not open that file.'); return; }
+        if(w){ w.location.href = r.j.url; } else { window.location.href = r.j.url; }
+      }).catch(function(){ if(w) w.close(); alert('No connection. Please try again.'); })
+      .then(function(){ b.disabled = false; b.textContent = old; bump(); });
+    });
+    act.appendChild(b); card.appendChild(act); list.appendChild(card);
+  });
+}
+function renderQuotes(quotes, list){
+  if(!quotes.length){ list.appendChild(el('div','empty','No quotations to show.')); return; }
+  quotes.forEach(function(q){
+    var card = el('div','rep'), r1 = el('div','r1'), left = el('div');
+    left.appendChild(el('span','date', uk(q.sent_at) || ''));
+    var lbl = q.status === 'approved' ? 'Approved' : q.status === 'declined' ? 'Declined' : 'Awaiting your answer';
+    left.appendChild(el('span','chip ' + (q.status === 'sent' ? 'LOLER' : 'Load'), lbl));
+    r1.appendChild(left); r1.appendChild(el('div','meta', q.ref)); card.appendChild(r1);
+    if(q.title) card.appendChild(el('div','meta', q.title));
+    var t = document.createElement('table'); t.style.cssText = 'width:100%;border-collapse:collapse;margin:8px 0;font-size:14px';
+    (Array.isArray(q.lines) ? q.lines : []).forEach(function(l){
+      var tr = document.createElement('tr'); tr.style.borderBottom = '1px solid #ddd';
+      var a = document.createElement('td'); a.style.padding = '6px 4px';
+      a.appendChild(el('b','', [l.crane, l.label].filter(Boolean).join(' – ')));
+      if(l.note){ a.appendChild(document.createElement('br')); a.appendChild(document.createTextNode(l.note)); }
+      var b = document.createElement('td'); b.style.cssText = 'text-align:right;white-space:nowrap;padding:6px 4px'; b.textContent = gbp(l.price);
+      tr.appendChild(a); tr.appendChild(b); t.appendChild(tr);
+    });
+    [['Subtotal', q.subtotal], ['VAT', q.vat], ['Total', q.total]].forEach(function(p, i){
+      var tr = document.createElement('tr'); var a = document.createElement('td'); a.style.cssText = 'text-align:right;padding:4px'; a.textContent = p[0];
+      var b = document.createElement('td'); b.style.cssText = 'text-align:right;padding:4px;font-weight:' + (i === 2 ? '700' : '400'); b.textContent = gbp(p[1]);
+      tr.appendChild(a); tr.appendChild(b); t.appendChild(tr);
+    });
+    card.appendChild(t);
+    if(q.status === 'sent'){
+      var nm = document.createElement('input'); nm.type = 'text'; nm.maxLength = 80; nm.placeholder = 'Your name'; nm.style.cssText = 'width:100%;padding:10px;margin:4px 0;border:1.5px solid #ccc;border-radius:8px;font-size:16px';
+      var nt = document.createElement('input'); nt.type = 'text'; nt.maxLength = 500; nt.placeholder = 'Comment or order number (optional)'; nt.style.cssText = nm.style.cssText;
+      var er = el('p','err',''); er.setAttribute('role','alert');
+      var act = el('div','act');
+      var ok = el('button','btn small','Approve quotation'); ok.type = 'button';
+      var no = el('button','btn ghost small','Decline'); no.type = 'button';
+      function decide(dec){
+        er.textContent = '';
+        if(nm.value.trim().length < 2){ er.textContent = 'Please type your name first.'; return; }
+        if(!confirm((dec === 'approve' ? 'Approve ' : 'Decline ') + q.ref + ' (' + gbp(q.total) + ')?')) return;
+        ok.disabled = no.disabled = true;
+        call({action:'quote_decide', customer:creds.customer, pin:creds.pin, quote_id:q.id, decision:dec, name:nm.value.trim(), note:nt.value.trim()}).then(function(r){
+          if(!r.ok){ er.textContent = (r.j && r.j.error) || 'Could not send. Please call Key Engineering.'; ok.disabled = no.disabled = false; return; }
+          q.status = r.j.status; q.decided_by = nm.value.trim(); q.decided_at = new Date().toISOString(); q.decision_note = nt.value.trim(); render();
+        }).catch(function(){ er.textContent = 'No connection. Please try again.'; ok.disabled = no.disabled = false; })
+        .then(function(){ bump(); });
+      }
+      ok.addEventListener('click', function(){ decide('approve'); });
+      no.addEventListener('click', function(){ decide('decline'); });
+      act.appendChild(ok); act.appendChild(no);
+      card.appendChild(nm); card.appendChild(nt); card.appendChild(act); card.appendChild(er);
+    } else {
+      card.appendChild(el('div','meta', (q.status === 'approved' ? 'Approved' : 'Declined') + ' by ' + (q.decided_by || '') + ' on ' + uk(q.decided_at) + (q.decision_note ? ' — ' + q.decision_note : '')));
+    }
+    list.appendChild(card);
+  });
+}
+function renderJobs(jobs, list){
+  if(!jobs.length){ list.appendChild(el('div','empty','No completed job sheets to show yet.')); return; }
+  jobs.forEach(function(j){
+    var card = el('div','rep'), r1 = el('div','r1'), left = el('div');
+    left.appendChild(el('span','date', uk(j.date) || 'Undated'));
+    left.appendChild(el('span','chip Load', j.type || 'Job'));
+    r1.appendChild(left); if(j.job) r1.appendChild(el('div','meta', 'Job ' + j.job)); card.appendChild(r1);
+    var m = el('div','meta'), bits = [];
+    if(j.site) bits.push(['Site', j.site]);
+    if(j.equipment) bits.push(['Equipment', j.equipment]);
+    if(j.engineers && j.engineers.length) bits.push(['Engineer' + (j.engineers.length > 1 ? 's' : ''), j.engineers.join(', ')]);
+    bits.forEach(function(p, i){ if(i) m.appendChild(document.createTextNode('  \u00b7  ')); m.appendChild(document.createTextNode(p[0] + ': ')); m.appendChild(el('b','',p[1])); });
+    if(bits.length) card.appendChild(m);
+    if(j.work){ var w = el('div','meta'); w.appendChild(el('b','','Work carried out: ')); w.appendChild(document.createTextNode(j.work)); w.style.whiteSpace = 'pre-wrap'; card.appendChild(w); }
+    if(j.defects){ var d = el('div','meta'); d.appendChild(el('b','','Defects / notes: ')); d.appendChild(document.createTextNode(j.defects)); d.style.whiteSpace = 'pre-wrap'; card.appendChild(d); }
+    if(j.materials && j.materials.length){ var mt = el('div','meta'); mt.appendChild(el('b','','Parts / materials: ')); mt.appendChild(document.createTextNode(j.materials.join(', '))); card.appendChild(mt); }
+    if(j.signed_by){ var s = el('div','meta'); s.appendChild(document.createTextNode('Signed off by: ')); s.appendChild(el('b','',j.signed_by)); card.appendChild(s); }
+    list.appendChild(card);
+  });
+}
+function renderRas(ras, list){
+  if(!ras.length){ list.appendChild(el('div','empty','No risk assessments to show yet.')); return; }
+  ras.forEach(function(x){
+    var card = el('div','rep'), r1 = el('div','r1'), left = el('div');
+    left.appendChild(el('span','date', uk(x.date) || 'Undated'));
+    left.appendChild(el('span','chip Load','Risk assessment'));
+    r1.appendChild(left); r1.appendChild(el('div','meta', x.ref)); card.appendChild(r1);
+    var m = el('div','meta'), bits = [];
+    if(x.site) bits.push(['Site', x.site]);
+    if(x.location) bits.push(['Location', x.location]);
+    if(x.assessed_by) bits.push(['Assessed by', x.assessed_by]);
+    bits.forEach(function(p, i){ if(i) m.appendChild(document.createTextNode('  \u00b7  ')); m.appendChild(document.createTextNode(p[0] + ': ')); m.appendChild(el('b','',p[1])); });
+    if(bits.length) card.appendChild(m);
+    if(x.work) card.appendChild(el('div','meta', x.work));
+    var act = el('div','act'), b = el('button','btn small','Download PDF'); b.type = 'button';
+    b.addEventListener('click', function(){ getRaPdf(x, b); });
+    act.appendChild(b); card.appendChild(act); list.appendChild(card);
+  });
+}
+function getRaPdf(x, btn){
+  if(!creds) return;
+  var w = null; try{ w = window.open('', '_blank'); }catch(e){}
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing\u2026';
+  call({action:'ra_pdf', customer:creds.customer, pin:creds.pin, ra_id:x.id}).then(function(r){
+    if(!r.ok || !r.j.url){ if(w) w.close(); alert((r.j && r.j.error) || 'Could not open that PDF.'); return; }
+    if(w){ w.location.href = r.j.url; } else { window.location.href = r.j.url; }
+  }).catch(function(){ if(w) w.close(); alert('No connection. Please try again.'); })
+  .then(function(){ btn.disabled = false; btn.textContent = old; bump(); });
+}
+
+function renderCerts(certs, list){
+  if(!certs.length){ list.appendChild(el('div','empty','No load test certificates to show yet.')); return; }
+  certs.forEach(function(c){
+    var card = el('div','rep'), r1 = el('div','r1'), left = el('div');
+    left.appendChild(el('span','date', uk(c.test_date) || 'Undated'));
+    left.appendChild(el('span','chip Load', c.test_type === 'jib' ? 'Swing jib load test' : 'Crane beam load test'));
+    r1.appendChild(left); r1.appendChild(el('div','meta', c.cert_no)); card.appendChild(r1);
+    var m = el('div','meta'), bits = [];
+    if(c.equip) bits.push(['Equipment no.', c.equip]);
+    if(c.site) bits.push(['Site', c.site]);
+    if(c.location) bits.push(['Location', c.location]);
+    if(c.swl) bits.push(['SWL', c.swl + ' kg']);
+    if(c.engineer) bits.push(['Engineer', c.engineer]);
+    bits.forEach(function(p, i){ if(i) m.appendChild(document.createTextNode('  \u00b7  ')); m.appendChild(document.createTextNode(p[0] + ': ')); m.appendChild(el('b','',p[1])); });
+    if(bits.length) card.appendChild(m);
+    var fl = el('div','flags'); fl.appendChild(el('span','flag ' + (c.result === 'pass' ? 'pass' : 'fail'), c.result === 'pass' ? 'PASS' : 'FAIL')); card.appendChild(fl);
+    var act = el('div','act'), b = el('button','btn small','View / print certificate'); b.type = 'button';
+    b.addEventListener('click', function(){ showCert(c, b); });
+    act.appendChild(b); card.appendChild(act); list.appendChild(card);
+  });
+}
+function showCert(c, btn){
+  if(!creds) return;
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Opening\u2026';
+  call({action:'cert', customer:creds.customer, pin:creds.pin, cert_id:c.id}).then(function(x){
+    if(!x.ok || !x.j.certificate){ alert((x.j && x.j.error) || 'Could not open that certificate.'); return; }
+    drawCert(x.j.certificate);
+  }).catch(function(){ alert('No connection. Please try again.'); })
+  .then(function(){ btn.disabled = false; btn.textContent = old; bump(); });
+}
+function drawCert(c){
+  var r = c.results || {}, body = $('certBody'); body.textContent = '';
+  function f(n){ return String(Math.round((+n || 0) * 100) / 100); }
+  body.appendChild(el('h3','','Certificate of Load Test ' + (c.certNo || '')));
+  body.appendChild(el('div','meta', c.testType === 'jib' ? 'Swing Jib Load Test' : 'Overhead Crane Beam Load Test'));
+  var info = el('div','meta');
+  [['Customer', c.customer], ['Site', c.site], ['Location', c.location], ['Equipment / jib ref', c.equip], ['Date of test', uk(c.date)], ['Engineer', c.engineer]].forEach(function(p){
+    if(!p[1]) return; var d = el('div'); d.appendChild(document.createTextNode(p[0] + ': ')); d.appendChild(el('b','',p[1])); info.appendChild(d);
+  });
+  body.appendChild(info);
+  var t = document.createElement('table');
+  [[c.testType === 'jib' ? 'Jib length' : 'Beam length', f(r.beam) + ' mm'], ['Datum - no load', f(r.noLoad) + ' mm'], ['Datum - with load', f(r.withLoad) + ' mm'], ['Datum - after test', f(r.afterTest) + ' mm'],
+   ['Measured deflection under load', f(r.deflection) + ' mm'], ['Permitted tolerance', f(r.tolerance) + ' mm'], ['Residual deflection', f(r.residual) + ' mm'],
+   ['Safe working load (SWL)', f(r.swl) + ' kg'], ['Required test load (125% SWL)', f(r.testLoadRequired) + ' kg'], ['Test load applied', f(r.testLoad) + ' kg']]
+   .concat(c.uprate ? [['Uprated to', c.uprate + ' kg']] : []).concat(c.downrate ? [['Down rated to', c.downrate + ' kg']] : [])
+   .forEach(function(p){ var tr = document.createElement('tr'); tr.appendChild(el('td','',p[0])); tr.appendChild(el('td','',p[1])); t.appendChild(tr); });
+  body.appendChild(t);
+  body.appendChild(el('div','res','Result: ' + (r.pass ? 'PASS' : 'FAIL')));
+  body.appendChild(el('div','meta','Key Engineering (Chesterfield) Ltd \u2014 Electrical Overhead Cranes & Plant'));
+  $('certOv').style.display = 'block';
+}
+$('certClose').addEventListener('click', function(){ $('certOv').style.display = 'none'; });
+$('certPrint').addEventListener('click', function(){ document.body.classList.add('printing'); window.print(); setTimeout(function(){ document.body.classList.remove('printing'); }, 500); });
+
+function getPdf(r, btn){
+  if(!creds) return;
+  var w = null; try{ w = window.open('', '_blank'); }catch(e){}   // opened now so iPads don't block it
+  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
+  call({action:'pdf', customer:creds.customer, pin:creds.pin, report_id:r.id}).then(function(x){
+    if(!x.ok || !x.j.url){ if(w) w.close(); alert((x.j && x.j.error) || 'Could not open that PDF.'); return; }
+    if(w){ w.location.href = x.j.url; } else { window.location.href = x.j.url; }
+  }).catch(function(){ if(w) w.close(); alert('No connection. Please try again.'); })
+  .then(function(){ btn.disabled = false; btn.textContent = old; bump(); });
+}
+
+try{                                   // links from emails arrive with ?c=Company+name already filled in
+  var pre = new URLSearchParams(window.location.search).get('c');
+  if(pre){ $('co').value = pre.slice(0, 100); setTimeout(function(){ $('pin').focus(); }, 50); }
+  var hp = /(?:^|[#&])p=([0-9A-Za-z]{1,12})/.exec(window.location.hash || '');   // staff "open portal" button from the Control Room
+  if(pre && hp){
+    $('pin').value = hp[1];
+    try{ history.replaceState(null, '', window.location.pathname); }catch(e){}   // wipe the PIN from the address bar
+    setTimeout(function(){ login(); }, 80);
+  }
+}catch(e){}
+$('go').addEventListener('click', login);
+$('pin').addEventListener('keydown', function(e){ if(e.key === 'Enter') login(); });
+$('co').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('pin').focus(); });
+$('out').addEventListener('click', signOut);
+
+function visitReset(){ ['vMsg','vCrane','vName','vPhone','vEmail','vDate'].forEach(function(i){ $(i).value = ''; }); $('vErr').textContent = ''; }
+$('vOpen').addEventListener('click', function(){ $('vDone').textContent = ''; $('visitForm').style.display = ''; $('vMsg').focus(); });
+$('vCancel').addEventListener('click', function(){ $('visitForm').style.display = 'none'; visitReset(); });
+$('vSend').addEventListener('click', function(){
+  if(!creds) return;
+  var msg = $('vMsg').value.trim(), ph = $('vPhone').value.trim(), em = $('vEmail').value.trim();
+  $('vErr').textContent = '';
+  if(!msg){ $('vErr').textContent = 'Please tell us what you need.'; return; }
+  if(!ph && !em){ $('vErr').textContent = 'Please give us a phone number or email so we can reply.'; return; }
+  var b = $('vSend'); b.disabled = true; b.textContent = 'Sending…';
+  call({action:'request_visit', customer:creds.customer, pin:creds.pin, message:msg, crane_no:$('vCrane').value.trim(),
+        contact_name:$('vName').value.trim(), phone:ph, email:em, preferred_date:$('vDate').value.trim()}).then(function(r){
+    if(!r.ok){ $('vErr').textContent = (r.j && r.j.error) || 'Could not send. Please call Key Engineering.'; return; }
+    $('visitForm').style.display = 'none'; visitReset();
+    $('vDone').textContent = 'Request sent \u2014 we will be in touch.';
+  }).catch(function(){ $('vErr').textContent = 'No connection. Please try again.'; })
+  .then(function(){ b.disabled = false; b.textContent = 'Send request'; bump(); });
+});
+})();
+</script>
+</body>
+</html>
